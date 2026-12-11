@@ -1,0 +1,28 @@
+# Pipeline CI paling sederhana (pertemuan 14, contoh mini)
+# Tanpa paket npm: test memakai test runner bawaan Node.js, jadi tidak perlu npm install.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Test IPK dan batas SKS
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm run test:ci
+      - name: Simpan laporan test (JUnit)
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: laporan-test
+          path: hasil/junit.xml
